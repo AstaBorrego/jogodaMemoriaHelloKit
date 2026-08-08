@@ -1,0 +1,156 @@
+<!-- Declara o tipo de documento como HTML5 -->
+<!DOCTYPE html>
+<!-- Define a linguagem principal do documento como Português do Brasil -->
+<html lang="pt-BR">
+<head>
+  <!-- Define a codificação de caracteres como UTF-8 para suporte a acentos -->
+  <meta charset="UTF-8">
+  <!-- Configura a viewport para garantir responsividade em dispositivos móveis -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Define o título que aparece na aba do navegador -->
+  <title>Memory Game - Hello Kitty & Amigos</title>
+  
+  <!-- Preconecta aos servidores do Google Fonts para otimizar o carregamento das fontes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Importa a fonte 'Fredoka' com pesos 400, 600 e 700 -->
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Vincula a folha de estilos CSS externa -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Carrega a biblioteca externa de efeitos de confete via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+</head>
+<body>
+
+  <!-- Container onde as decorações flutuantes de fundo serão renderizadas dinamicamente -->
+  <div class="bg-decorations" id="bg-decorations"></div>
+
+  <!-- Container principal que envolve todo o conteúdo do jogo -->
+  <div class="main-container">
+    
+    <!-- Cabeçalho do jogo contendo o título principal -->
+    <header class="game-header">
+      <!-- Container flex para alinhar os ícones e o título central -->
+      <div class="logo-container">
+        <!-- Ícone de laço decorativo à esquerda -->
+        <span class="bow-icon">🎀</span>
+        <!-- Título principal do jogo -->
+        <h1 class="game-title">MEMORY GAME</h1>
+        <!-- Ícone de laço decorativo à direita -->
+        <span class="bow-icon">🎀</span>
+      </div>
+      <!-- Subtítulo temático da edição -->
+      <p class="subtitle">Hello Kitty & Friends Edition</p>
+    </header>
+
+    <!-- Seção de controles para troca de dificuldade -->
+    <section class="controls-bar">
+      <!-- Agrupador do seletor de dificuldade -->
+      <div class="difficulty-selector">
+        <!-- Rótulo do seletor -->
+        <label for="difficulty-select">Dificuldade:</label>
+        <!-- Elemento de seleção que dispara a função JS 'changeDifficulty' ao ser alterado -->
+        <select id="difficulty-select" onchange="changeDifficulty(this.value)">
+          <!-- Opção Nível Fácil -->
+          <option value="easy">Fácil (6 Pares)</option>
+          <!-- Opção Nível Médio -->
+          <option value="medium">Médio (10 Pares)</option>
+          <!-- Opção Nível Difícil selecionada por padrão -->
+          <option value="hard" selected>Difícil (15 Pares)</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Painel de exibição das estatísticas da partida atual -->
+    <section class="stats-board">
+      <!-- Caixa de estatística do Cronômetro -->
+      <div class="stat-box">
+        <!-- Ícone do temporizador -->
+        <span class="stat-icon">⏱️</span>
+        <!-- Rótulo do campo -->
+        <span class="stat-label">TEMPO</span>
+        <!-- Valor dinâmico do tempo decorrido -->
+        <span class="stat-value" id="timer">00:00</span>
+      </div>
+      <!-- Caixa de estatística das Tentativas/Jogadas -->
+      <div class="stat-box">
+        <!-- Ícone de alvo/tentativa -->
+        <span class="stat-icon">🎯</span>
+        <!-- Rótulo do campo -->
+        <span class="stat-label">TENTATIVAS</span>
+        <!-- Valor dinâmico das jogadas executadas -->
+        <span class="stat-value" id="moves">0</span>
+      </div>
+      <!-- Caixa de estatística do total de Pares Encontrados -->
+      <div class="stat-box">
+        <!-- Ícone de coração/pares -->
+        <span class="stat-icon">💖</span>
+        <!-- Rótulo do campo -->
+        <span class="stat-label">PARES</span>
+        <!-- Contagem dinâmica de pares encontrados sobre o total da dificuldade -->
+        <span class="stat-value"><span id="matches">0</span> / <span id="total-pairs">15</span></span>
+      </div>
+    </section>
+
+    <!-- Elemento 'main' onde o JavaScript vai gerar a grade de cartas -->
+    <main class="memory-board hard" id="game-board"></main>
+
+    <!-- Botão interativo para reiniciar a partida a qualquer momento -->
+    <button class="reset-btn" onclick="restartGame()">
+      <!-- Ícone de recarregar/reiniciar -->
+      <span class="btn-icon">🔄</span> REINICIAR PARTIDA
+    </button>
+
+    <!-- Rodapé com créditos da aplicação -->
+    <footer class="game-footer">
+      <!-- Texto do rodapé -->
+      <p>Criado com 💖 por <strong>Nylis</strong> | Hello Kitty & Friends</p>
+    </footer>
+
+  </div>
+
+  <!-- Estrutura do Modal sobreposto de Vitória (oculto por padrão) -->
+  <div class="modal-overlay" id="victory-modal">
+    <!-- Caixa interna com o conteúdo do Modal -->
+    <div class="modal-content">
+      <!-- Cabeçalho interno do Modal -->
+      <div class="modal-header">
+        <!-- Laço decorativo -->
+        <span class="modal-bow">🎀</span>
+        <!-- Título do modal de parabéns -->
+        <h2>PARABÉNS!</h2>
+        <!-- Laço decorativo -->
+        <span class="modal-bow">🎀</span>
+      </div>
+      <!-- Mensagem descritiva de conclusão do jogo -->
+      <p class="modal-subtitle">Você encontrou todos os pares do Sanrio World!</p>
+      
+      <!-- Seção contendo os dados finais da partida vencida -->
+      <div class="modal-stats">
+        <!-- Linha do tempo total -->
+        <div class="modal-stat-item">
+          <span>Tempo Total:</span>
+          <strong id="final-time">00:00</strong>
+        </div>
+        <!-- Linha do total de jogadas realizadas -->
+        <div class="modal-stat-item">
+          <span>Tentativas:</span>
+          <strong id="final-moves">0</strong>
+        </div>
+        <!-- Linha da classificação/desempenho em estrelas -->
+        <div class="modal-stat-item">
+          <span>Desempenho:</span>
+          <strong id="final-rating">⭐⭐⭐</strong>
+        </div>
+      </div>
+
+      <!-- Botão para fechar o modal e começar outro jogo -->
+      <button class="modal-btn" onclick="closeVictoryModal()">JOGAR NOVAMENTE 🐾</button>
+    </div>
+  </div>
+
+  <!-- Vincula o arquivo de lógica JavaScript externa -->
+  <script src="script.js"></script>
+</body>
+</html>

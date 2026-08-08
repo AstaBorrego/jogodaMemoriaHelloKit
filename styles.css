@@ -1,0 +1,610 @@
+/* ==========================================================================
+   RESET E CONFIGURAÇÕES GERAIS DE ALINHAMENTO
+   ========================================================================== */
+/* Aplica regras básicas em todos os elementos do DOM */
+* {
+  /* Inclui bordas e paddings no cálculo da largura/altura total dos elementos */
+  box-sizing: border-box;
+  /* Remove margens padrão do navegador */
+  margin: 0;
+  /* Remove espaçamentos internos padrão */
+  padding: 0;
+  /* Define a família de fontes padrão da aplicação com fallbacks */
+  font-family: 'Fredoka', 'Segoe UI', sans-serif;
+  /* Impede a seleção acidental de texto ou imagens durante os cliques no jogo */
+  user-select: none;
+}
+
+/* Declaração das variáveis globais de cores e efeitos em CSS */
+:root {
+  /* Cor rosa primária */
+  --primary-pink: #ff69b4;
+  /* Cor rosa secundária */
+  --secondary-pink: #ff85a1;
+  /* Cor rosa escuro para detalhes e botões */
+  --dark-pink: #ff3366;
+  /* Cor amarelo para destaques */
+  --accent-yellow: #fff066;
+  /* Gradiente de fundo principal */
+  --bg-gradient: linear-gradient(135deg, #ffdde1 0%, #ee9ca7 50%, #a1c4fd 100%);
+  /* Cor de fundo semi-transparente para o efeito glassmorphism */
+  --glass-bg: rgba(255, 255, 255, 0.85);
+  /* Cor da borda translúcida */
+  --glass-border: rgba(255, 255, 255, 0.95);
+  /* Sombra personalizada */
+  --shadow-color: rgba(255, 51, 102, 0.25);
+}
+
+/* Estilização da página/corpo principal */
+body {
+  /* Aplica o gradiente suave definido na variável de fundo */
+  background: var(--bg-gradient);
+  /* Mantém o fundo fixo sem rolar junto com o conteúdo */
+  background-attachment: fixed;
+  /* Define o layout flexbox para centralizar tudo */
+  display: flex;
+  /* Alinha verticalmente os elementos no centro */
+  align-items: center;
+  /* Alinha horizontalmente os elementos no centro */
+  justify-content: center;
+  /* Garante que o corpo ocupe pelo menos 100% da altura da tela */
+  min-height: 100vh;
+  /* Adiciona preenchimento em volta da tela */
+  padding: 20px 10px;
+  /* Define posicionamento relativo para elementos filhos absolutos */
+  position: relative;
+  /* Oculta barras de rolagem horizontais indesejadas */
+  overflow-x: hidden;
+}
+
+/* Estilização da caixa central do aplicativo */
+.main-container {
+  /* Flexbox orientado em coluna */
+  display: flex;
+  flex-direction: column;
+  /* Alinha os itens filhos no centro horizontalmente */
+  align-items: center;
+  /* Alinha os itens filhos no centro verticalmente */
+  justify-content: center;
+  /* Ocupa toda a largura disponível */
+  width: 100%;
+  /* Limita a largura máxima para no máximo 700px */
+  max-width: 700px;
+  /* Garante que fique acima das decorações de fundo */
+  z-index: 1;
+}
+
+/* ==========================================================================
+   ELEMENTOS DE FUNDO DECORATIVOS (ÍCONES CAINDO DE CIMA PARA BAIXO)
+   ========================================================================== */
+/* Container da animação de fundo que cobre toda a tela */
+.bg-decorations {
+  /* Fixado na tela independente de rolagem */
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  /* Desativa cliques de mouse no fundo para não atrapalhar o jogo */
+  pointer-events: none;
+  /* Posiciona no plano mais baixo, atrás do container do jogo */
+  z-index: 0;
+}
+
+/* Estilo de cada ícone decorativo flutuante */
+.floating-item {
+  /* Posicionamento absoluto gerenciado pelo JS no carregamento */
+  position: absolute;
+  font-size: 1.5rem;
+  /* Deixa o elemento semi-transparente */
+  opacity: 0.3;
+  /* Aplica a animação 'floatAround' que dura 12s de forma contínua */
+  animation: floatAround 12s infinite linear;
+}
+
+/* Animação CSS para fazer os elementos flutuarem verticalmente */
+@keyframes floatAround {
+  /* Inicia acima da parte superior da tela */
+  0% { 
+    transform: translateY(-10vh) rotate(0deg); 
+    opacity: 0; 
+  }
+  /* Torna-se parcialmente visível ao longo da queda */
+  20% { 
+    opacity: 0.5; 
+  }
+  80% { 
+    opacity: 0.5; 
+  }
+  /* Finaliza o percurso abaixo do limite inferior da janela */
+  100% { 
+    transform: translateY(105vh) rotate(360deg); 
+    opacity: 0; 
+  }
+}
+
+/* ==========================================================================
+   CABEÇALHO
+   ========================================================================== */
+/* Container do cabeçalho */
+.game-header {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+/* Container do título e dos laços laterais */
+.logo-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Estilização do título principal */
+.game-title {
+  color: #ffffff;
+  font-size: 2.6rem;
+  letter-spacing: 2px;
+  /* Cria sombra projetada no texto para efeito 3D */
+  text-shadow: 3px 3px 0px var(--dark-pink), 0 0 12px rgba(255, 255, 255, 0.8);
+  text-transform: uppercase;
+}
+
+/* Ícones de laço com animação suave de pulso */
+.bow-icon {
+  font-size: 2rem;
+  animation: pulseBow 2s infinite ease-in-out;
+}
+
+/* Animação que altera a escala do laço para dar vida à interface */
+@keyframes pulseBow {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+/* Subtítulo do jogo */
+.subtitle {
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+  text-align: center;
+}
+
+/* ==========================================================================
+   CONTROLES E DIFICULDADE
+   ========================================================================== */
+/* Barra de seletor visual em formato de pílula glassmorphism */
+.controls-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: var(--glass-bg);
+  backdrop-filter: blur(8px);
+  border: 2px solid var(--glass-border);
+  padding: 8px 20px;
+  border-radius: 30px;
+  margin-bottom: 15px;
+  box-shadow: 0 4px 15px var(--shadow-color);
+}
+
+/* Layout interno do campo de seleção */
+.difficulty-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dark-pink);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+/* Estilização do dropdown de seleção de dificuldade */
+.difficulty-selector select {
+  padding: 6px 12px;
+  border-radius: 15px;
+  border: 2px solid var(--secondary-pink);
+  background-color: #ffffff;
+  color: var(--dark-pink);
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Efeito ao passar o ponteiro do mouse por cima do seletor */
+.difficulty-selector select:hover {
+  border-color: var(--dark-pink);
+  box-shadow: 0 0 8px rgba(255, 51, 102, 0.3);
+}
+
+/* ==========================================================================
+   PAINEL DE ESTATÍSTICAS
+   ========================================================================== */
+/* Container que organiza os 3 cartões de pontuação lado a lado */
+.stats-board {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  width: 100%;
+}
+
+/* Moldura individual de cada valor de placar */
+.stat-box {
+  background: var(--glass-bg);
+  backdrop-filter: blur(8px);
+  padding: 8px 16px;
+  border-radius: 18px;
+  border: 2px solid var(--glass-border);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 100px;
+}
+
+/* Tamanho do ícone no placar */
+.stat-icon {
+  font-size: 1rem;
+}
+
+/* Texto em caixa alta das labels das estatísticas */
+.stat-label {
+  font-size: 0.7rem;
+  color: var(--dark-pink);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* Números dinâmicos do placar */
+.stat-value {
+  font-size: 1.25rem;
+  color: #333333;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   TABULEIRO DE CARTAS
+   ========================================================================== */
+.memory-board {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  justify-content: center;
+  justify-items: center;
+  align-items: start;
+  margin: 0 auto;
+}
+
+/* Configuração do Grid para Dificuldade Fácil (4 colunas) */
+.memory-board.easy {
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 480px;
+}
+
+/* Configuração do Grid para Dificuldade Média (5 colunas) */
+.memory-board.medium {
+  grid-template-columns: repeat(5, 1fr);
+  max-width: 560px;
+}
+
+/* Configuração do Grid para Dificuldade Difícil (6 colunas) */
+.memory-board.hard {
+  grid-template-columns: repeat(6, 1fr);
+  max-width: 640px;
+}
+
+/* ==========================================================================
+   CARTAS DO JOGO
+   ========================================================================== */
+/* Container do Card */
+.card {
+  width: 100%;
+  /* Mantém o elemento perfeitamente quadrado em relação à largura */
+  aspect-ratio: 1 / 1;
+  position: relative;
+  overflow: hidden;
+  align-self: start;
+  cursor: pointer;
+  border-radius: 16px;
+  box-sizing: border-box;
+
+  /**************************************************************************
+   * 🛑 COMPLEMENTO DA TRAVA DE POSIÇÃO 🛑
+   * Impede qualquer deslocamento vertical relativo ao elemento pai
+   **************************************************************************/
+  vertical-align: top; /* <--- GARANTE ALINHAMENTO NO TOPO DA LINHA DA GRADE */
+}
+
+/* Classe adicionada via JavaScript quando o jogador clica na carta */
+.card.flip .card-front {
+  display: flex;
+}
+
+.card.flip .card-back {
+  display: none;
+}
+
+/****************************************************************************
+ * 🛑 TRAVAMENTO DA CARTA APÓS ACERTO DO PAR 🛑
+ * Força o card acertado a permanecer no estilo de frente
+ ****************************************************************************/
+.card.matched .card-front {
+  border-color: #ff1493;
+  box-shadow: 0 0 10px #ff69b4;
+}
+
+/* Configuração compartilhada entre a frente e o verso da carta */
+.card-front,
+.card-back {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  /* Posicionamento absoluto sobreposto dentro da caixa do card */
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 16px;
+  box-sizing: border-box;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  display: none;
+}
+
+/* Estilização da face do Verso (carta fechada) */
+.card-back {
+  /* Gradiente do fundo do verso */
+  background: linear-gradient(135deg, #ff85a1 0%, #ff4d6d 100%);
+  border: 3.5px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  /* Evita que detalhes extravasem as bordas arredondadas da carta */
+  overflow: hidden;
+}
+
+/* Elemento pseudo decorativo no topo do verso da carta */
+.card-back::before {
+  content: "🎀";
+  position: absolute;
+  top: 2px;
+  font-size: 0.95rem;
+}
+
+/* Elemento pseudo decorativo central do verso da carta */
+.card-back::after {
+  content: "★";
+  font-size: 1.8rem;
+  color: #ffffff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+}
+
+/* Estilização da face da Frente (carta revelada) */
+.card-front {
+  background-color: #ffffff;
+  border: 3.5px solid var(--secondary-pink);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.card-back {
+  display: flex;
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Estilização da imagem do personagem dentro da carta */
+.card-front img {
+  width: 100%;
+  height: 100%;
+  /* Ajusta a imagem para cobrir a área sem distorcer as proporções */
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+/* Animação disparada quando o jogador erra o par */
+.card.wrong {
+  animation: cardShake 0.4s ease-in-out;
+}
+
+/* Keyframes do efeito de tremer a carta no erro de par */
+@keyframes cardShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-2px); }
+  80% { transform: translateX(2px); }
+}
+
+/* Borda e iluminação rosa de destaque para o par que foi acertado */
+.card.matched .card-front {
+  border-color: #ff1493;
+  box-shadow: 0 0 10px #ff69b4;
+}
+
+/* ==========================================================================
+   BOTÃO REINICIAR E RODAPÉ
+   ========================================================================== */
+/* Botão de reiniciar a partida */
+.reset-btn {
+  margin-top: 22px;
+  padding: 12px 35px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ff3366 0%, #ff5c8a 100%);
+  border: 3px solid #ffffff;
+  border-radius: 30px;
+  box-shadow: 0 4px 12px rgba(255, 51, 102, 0.3);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: background 0.2s ease;
+}
+
+/* Efeito visual ao passar o mouse sobre o botão de reiniciar */
+.reset-btn:hover {
+  background: linear-gradient(135deg, #ff1a53 0%, #ff477e 100%);
+}
+
+/* Estilização do texto no rodapé */
+.game-footer {
+  margin-top: 18px;
+  color: #ffffff;
+  font-size: 0.9rem;
+  text-shadow: 0px 1px 3px rgba(0,0,0,0.3);
+  text-align: center;
+}
+
+/* Cor do texto em destaque no rodapé */
+.game-footer strong {
+  color: var(--accent-yellow);
+}
+
+/* ==========================================================================
+   MODAL DE VITÓRIA
+   ========================================================================== */
+/* Fundo escuro transparente de sobreposição do modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+/* Classe ativada ao vencer o jogo para exibir o modal */
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Caixa centralizada do modal */
+.modal-content {
+  background: #ffffff;
+  border: 4px solid var(--secondary-pink);
+  border-radius: 28px;
+  padding: 28px 24px;
+  max-width: 380px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+  transform: scale(0.9);
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Transição de zoom do conteúdo do modal quando fica ativo */
+.modal-overlay.active .modal-content {
+  transform: scale(1);
+}
+
+/* Alinhamento dos laços e do título no modal */
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Título de vitória */
+.modal-header h2 {
+  color: var(--dark-pink);
+  font-size: 1.8rem;
+}
+
+/* Tamanho do laço no modal */
+.modal-bow {
+  font-size: 1.6rem;
+}
+
+/* Subtítulo informativo do modal */
+.modal-subtitle {
+  color: #666666;
+  font-size: 0.95rem;
+  margin-top: 5px;
+  margin-bottom: 18px;
+}
+
+/* Painel com as estatísticas acumuladas */
+.modal-stats {
+  background: #fff0f5;
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Linha de estatística do modal */
+.modal-stat-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.95rem;
+  color: #444;
+}
+
+/* Destaque em rosa forte dos valores finais */
+.modal-stat-item strong {
+  color: var(--dark-pink);
+}
+
+/* Botão de jogar novamente no modal */
+.modal-btn {
+  background: var(--dark-pink);
+  color: #ffffff;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 25px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(255, 51, 102, 0.3);
+}
+
+/* Hover do botão de reiniciar no modal */
+.modal-btn:hover {
+  background: #ff5c8a;
+}
+
+/* Regras de Responsividade para telas de até 600px de largura */
+@media (max-width: 600px) {
+  /* Reduz o tamanho do título em celulares */
+  .game-title {
+    font-size: 2.1rem;
+  }
+  /* Reorganiza a dificuldade Difícil para 5 colunas em telas pequenas */
+  .memory-board.hard {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  /* Reorganiza a dificuldade Média para 4 colunas em telas pequenas */
+  .memory-board.medium {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  /* Ajusta o tamanho dos quadros de estatísticas */
+  .stat-box {
+    min-width: 85px;
+    padding: 6px 10px;
+  }
+  /* Ajusta o tamanho dos números do placar */
+  .stat-value {
+    font-size: 1.1rem;
+  }
+}
